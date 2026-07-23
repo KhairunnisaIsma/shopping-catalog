@@ -1,26 +1,43 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
 import { getProduct } from "@/lib/api";
 import Image from "next/image";
 import { formatPrice } from "@/lib/utils";
 import AddToCartButton from "@/components/ui/AddToCartButton";
-import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { use } from "react";
 
 interface Props {
   params: Promise<{ id: string }>;
 }
 
-// Membuat halaman dynamic (penting untuk Netlify)
-export const dynamic = "force-dynamic";
+export default function ProductDetailPage({ params }: Props) {
+  const { id } = use(params);
 
-export default async function ProductDetailPage({ params }: Props) {
-  const { id } = await params;
+  const { data: product, isLoading, isError } = useQuery({
+    queryKey: ["product", id],
+    queryFn: () => getProduct(id),
+  });
 
-  let product;
-  try {
-    product = await getProduct(id);
-  } catch {
-    notFound();
+  if (isLoading) {
+    return (
+      <div className="container mx-auto px-4 py-20 text-center text-gray-500">
+        Loading product...
+      </div>
+    );
+  }
+
+  if (isError || !product) {
+    return (
+      <div className="container mx-auto px-4 py-20 text-center">
+        <p className="text-red-500 mb-4">Product not found</p>
+        <Link href="/" className="text-[#293286] underline">
+          Back to Products
+        </Link>
+      </div>
+    );
   }
 
   return (
