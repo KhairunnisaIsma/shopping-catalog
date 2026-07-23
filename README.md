@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Shopp Catalog
 
-## Getting Started
+A modern shopping catalog application built with Next.js, TypeScript, TanStack Query, and Redux Persist.
 
-First, run the development server:
+---
 
+## Technologies Used
+
+- **Next.js 15** (App Router)
+- **TypeScript**
+- **Tailwind CSS**
+- **Redux Toolkit + Redux Persist**
+- **TanStack Query (React Query)**
+- **Framer Motion**
+- **Lucide React**
+- **Fake Store API**
+
+---
+
+## Installation Steps
+
+1. Clone the repository
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/KhairunnisaIsma/shopping-catalog.git
+cd shopping-catalog
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Install dependencies
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Run the development server
+```bash
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Handling Hydration Issues (Cart Persistence)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+When implementing cart persistence in Next.js App Router, hydration mismatch is a common issue because `localStorage` is only available on the client side.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Solution Implemented:
 
-## Deploy on Vercel
+1. **Create the Redux store only on the client**
+```tsx
+const [store] = useState(() => makeStore());
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+2. **Use PersistGate from redux-persist**
+```tsx
+<PersistGate loading={null} persistor={persistor}>
+  {children}
+</PersistGate>
+```
+This ensures the cart state is only rehydrated after the component has mounted on the client.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+3. **Initialize the persistor inside `useEffect`**
+This prevents accessing browser APIs (like `localStorage`) during server-side rendering.
+
+4. **Clear separation of Server and Client Components**
+- Interactive components (Navbar, CartDrawer, ProductCard, AddToCartButton) are marked as Client Components (`"use client"`).
+- Data fetching and static pages remain as Server Components where possible.
+
+This approach successfully avoids hydration mismatches while keeping the cart persistent across page reloads.
