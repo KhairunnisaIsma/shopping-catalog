@@ -10,10 +10,13 @@ interface Props {
   params: Promise<{ id: string }>;
 }
 
+// Membuat halaman dynamic (penting untuk Netlify)
+export const dynamic = "force-dynamic";
+
 export default async function ProductDetailPage({ params }: Props) {
   const { id } = await params;
-  let product;
 
+  let product;
   try {
     product = await getProduct(id);
   } catch {
@@ -22,7 +25,7 @@ export default async function ProductDetailPage({ params }: Props) {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      {/* Tombol Back */}
+      {/* Back Button */}
       <Link
         href="/"
         className="inline-flex items-center gap-2 text-[#293286] hover:text-[#015E45] mb-6 group"
